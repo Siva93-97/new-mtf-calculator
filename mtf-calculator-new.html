@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Trade Wisely - MTF Calculator</title>
+  <style>
+    :root{
+      --bg:#070b16;
+      --surface:rgba(9,16,28,0.84);
+      --panel:rgba(12,20,36,0.92);
+      --panel-soft:rgba(24,34,52,0.88);
+      --muted:#9bb0c8;
+      --text:#e8f2ff;
+      --accent:#66d0ff;
+      --accent-strong:#4bb7ff;
+      --success:#4ade80;
+      --danger:#fb7185;
+      --border:rgba(255,255,255,0.08);
+      --shadow:0 24px 70px rgba(0,0,0,0.22);
+    }
+    html,body{min-height:100%;margin:0;background:radial-gradient(circle at top left, rgba(102,208,255,0.18), transparent 26%), linear-gradient(180deg,#08101d,#0b1526 40%,#08111e 100%);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+    .container{max-width:1140px;margin:24px auto;display:grid;grid-template-columns:320px 1fr;gap:22px;padding:14px}
+    .panel{background:var(--panel);border:1px solid var(--border);padding:22px;border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+    h1{margin:0 0 18px 0;font-size:30px;letter-spacing:0.02em;font-weight:800;background:linear-gradient(135deg,#6fd7ff,#7c9cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 1px 4px rgba(0,0,0,0.24)}
+    .field{margin-bottom:16px}
+    label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em}
+    .file-input-wrap{position:relative}
+    input[type=file]{position:absolute;opacity:0;top:0;left:0;width:100%;height:100%;cursor:pointer}
+    .file-btn{display:inline-flex;justify-content:center;align-items:center;width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.06);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;transition:transform 0.16s ease,background 0.16s ease}
+    .file-btn:hover{transform:translateY(-1px);background:rgba(255,255,255,0.1)}
+    textarea{width:100%;height:120px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.08);color:var(--text);padding:14px;border-radius:16px;resize:vertical}
+    .btn{display:inline-flex;justify-content:center;align-items:center;width:100%;padding:14px 16px;border-radius:16px;border:none;background:linear-gradient(135deg,#6fd7ff,#38a7ff);color:#03111f;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 18px 44px rgba(34,154,255,0.22);transition:transform 0.16s ease,box-shadow 0.16s ease,opacity 0.16s ease}
+    .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 22px 52px rgba(34,154,255,0.28)}
+    .btn:disabled{opacity:0.6;cursor:not-allowed;box-shadow:none}
+    .metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+    .metric{background:rgba(255,255,255,0.03);padding:18px;border-radius:20px;border:1px solid rgba(255,255,255,0.06);box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)}
+    .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}
+    .v{font-size:20px;font-weight:800;margin-top:8px}
+    .main{display:block}
+    .card{background:var(--panel-soft);padding:22px;border-radius:22px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:18px}
+    .charges-list .charge-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .charges-list .charge-row:last-child{border-bottom:none}
+    .tabs{display:flex;flex-direction:column;gap:10px}
+    .stock-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px;border-radius:18px;border:1px solid rgba(255,255,255,0.05);background:rgba(255,255,255,0.03);cursor:pointer;transition:transform 0.16s ease,border-color 0.16s ease,background 0.16s ease}
+    .stock-item:hover{transform:translateY(-1px);border-color:rgba(102,208,255,0.24);background:rgba(102,208,255,0.08)}
+    .stock-item.active{background:rgba(102,208,255,0.14);border-color:rgba(102,208,255,0.26)}
+    .input-wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .control-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+    input[type=number],input[type=text],textarea{width:100%;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.05);color:var(--text);outline:none;transition:border-color 0.16s ease,box-shadow 0.16s ease}
+    input[type=number]:focus,input[type=text]:focus,textarea:focus{border-color:rgba(102,208,255,0.33);box-shadow:0 0 0 4px rgba(102,208,255,0.12)}
+    input[type=range]{width:100%;accent-color:var(--accent)}
+    .footer{padding-top:16px;color:var(--muted);font-size:12px;text-align:center;letter-spacing:0.04em}
+    .small{font-size:12px;color:var(--muted);line-height:1.4}
+    @media (max-width: 960px) {
+      .container{grid-template-columns:1fr;max-width:100%;margin:12px auto;gap:14px}
+      .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width: 680px) {
+      h1{font-size:18px}
+      .panel{padding:14px}
+      .metrics-grid{grid-template-columns:1fr}
+      .charge-row{flex-direction:column;align-items:flex-start}
+      .charge-row div:last-child{margin-top:8px}
+      .stock-item{flex-direction:column;align-items:flex-start}
+      .stock-item > div:last-child{margin-top:8px}
+      .control-row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="panel">
+      <h1>MTF Inputs</h1>
+      <div class="field">
+        <label>Upload holdings CSV</label>
+        <div class="file-input-wrap">
+          <label class="file-btn" for="holdingsFile">Choose CSV file</label>
+          <input id="holdingsFile" type="file" accept=".csv" />
+        </div>
+        <div class="small">Upload a CSV exported from your broker or spreadsheet.</div>
+      </div>
+      <div class="field">
+        <label>Or paste holdings CSV</label>
+        <textarea id="holdingsText" placeholder="Name,Qty,Avg Price,LTP,Invested"></textarea>
+      </div>
+      <div class="field"><button id="parseHoldingsText" class="btn">Parse pasted holdings</button></div>
+      <div class="field"><button id="proceedUpload" class="btn" disabled>Proceed with uploaded holdings</button></div>
+      <div class="field"><div class="small">If you do not have a Zerodha MTF CSV, share a screenshot of your holdings with ChatGPT or Claude and paste the extracted values here.</div>
+        <div class="small" style="margin-top:4px;font-style:italic"><strong>Prompt:</strong> Extract the following columns from this holdings file (screenshot/PDF/Excel): Name, Qty, Avg Price, LTP, Invested.
+        Return the extracted data as a CSV formatted plain text with a header row exactly as:
+        Name, Qty, Avg Price, LTP, Invested
+        Do not add any extra commentary, markdown formatting (except plain text), or calculations.
+        If any value is missing, leave it blank.</div>
+      </div>
+      <hr style="border:none;height:12px;background:transparent" />
+      <div class="field"><label>Selected Stock</label><div class="input-wrap"><input id="stockName" type="text" placeholder="e.g. RELIANCE"></div></div>
+      <div class="field"><label>Average Price (₹)</label><div class="input-wrap"><input id="avgPrice" type="number" value="500"/></div></div>
+      <div class="field"><label>Quantity / Shares</label><div class="input-wrap"><input id="qty" type="number" value="1000"/></div></div>
+      <div class="field"><label>Total Position (incl. margin) (₹)</label><div class="input-wrap"><input id="totalInvested" type="number" value="500000" readonly/></div><div class="small">Auto-calculated from quantity × average price</div></div>
+      <div class="field"><label>Current LTP (₹)</label><div class="input-wrap"><input id="currentLtp" type="number" value="520"/></div></div>
+      <div class="field"><label>Stop Loss (₹)</label><div class="input-wrap"><input id="stopLoss" type="number" value="475"/></div></div>
+      <div class="field small">MTF Leverage: <strong>4x (fixed)</strong></div>
+    </aside>
+
+    <main class="main">
+      <div class="metrics-grid">
+        <div class="metric"><div class="k">Total Position</div><div id="mTotalPos" class="v">—</div></div>
+        <div class="metric"><div class="k">Net P/L</div><div id="mNetPL" class="v">—</div></div>
+        <div class="metric"><div class="k">ROE</div><div id="mROE" class="v">—</div></div>
+        <div class="metric"><div class="k">Break-even Return</div><div id="mBEP" class="v">—</div></div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric"><div class="k">Your Cash Paid</div><div id="mPaid" class="v">—</div></div>
+        <div class="metric"><div class="k">MTF Amount</div><div id="mMtf" class="v">—</div></div>
+        <div class="metric"><div class="k">Target P/L</div><div id="mTarget" class="v">—</div></div>
+        <div class="metric"><div class="k">Stop Loss P/L</div><div id="mSL" class="v">—</div></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Scenario controls</h3>
+        <div class="control-row">
+          <div class="field" style="margin:0">
+            <label>Target adjuster (%)</label>
+            <div class="input-wrap"><input id="targetPct" type="range" min="-50" max="200" step="0.5" value="15"/></div>
+            <div class="small" id="targetPctLabel">+15%</div>
+          </div>
+          <div class="field" style="margin:0">
+            <label>Target Price (₹)</label>
+            <div class="input-wrap"><input id="targetPrice" type="number" value="598"/></div>
+          </div>
+        </div>
+        <div class="control-row">
+          <div class="field" style="margin:0">
+            <label>Holding Duration (days)</label>
+            <div class="input-wrap"><input id="days" type="number" min="1" value="30"/></div>
+          </div>
+          <div class="field" style="margin:0">
+            <label>Duration slider</label>
+            <div class="input-wrap"><input id="daysSlider" type="range" min="1" max="180" step="1" value="30"/></div>
+            <div class="small" id="daysSliderLabel">30 days</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Uploaded stock holdings</h3>
+        <div id="stockList" class="charges-list"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Charge Breakdown & Scenario</h3>
+        <div id="chargesList" class="charges-list"></div>
+        <div style="height:8px"></div>
+        <div id="scenarioList" class="charges-list"></div>
+      </div>
+      <div class="footer">© Dr Sivasubramaniyan · sivathebot@gmail.com</div>
+    </main>
+  </div>
+
+  <script>
+    // DEFAULTS and helper formatters
+    const DEFAULTS = { dailyRate: 0.049/100, leverage:4 };
+    const fmt = {
+      inr(v){ return '₹' + (Math.round(v)||0).toLocaleString(); },
+      inrFull(v){ return '₹' + (Math.round(v)||0).toLocaleString(); },
+      pct(v, d=2){ return (v*100).toFixed(d) + '%'; }
+    };
+
+    // Simple CSV parser tolerant of comma/semicolon/tab and quoted fields
+    function parseCsv(text){
+      if(!text) return [];
+      const rows = text.trim().split(/\r?\n/).filter(r=>r.trim());
+      if(!rows.length) return [];
+      // detect delimiter
+      const first = rows[0];
+      let delim = ',';
+      if(first.indexOf('\t')>=0) delim='\t';
+      else if(first.indexOf(';')>=0) delim=';';
+      const headers = rows.shift().split(delim).map(h=>h.trim().toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9_]/g,''));
+      return rows.map(line=>{
+        const parts = line.split(delim).map(p=>p.trim().replace(/^"|"$/g,''));
+        const obj = {};
+        headers.forEach((h,i)=> obj[h]=parts[i]||'');
+        return obj;
+      });
+    }
+
+    function toNum(v){ if(v==null) return 0; const s=(''+v).toString().replace(/,/g,'').replace(/[^0-9.-]+/g,''); return parseFloat(s)||0 }
+
+    function syncTotalInvested(){
+      const qty = toNum(document.getElementById('qty').value);
+      const avg = toNum(document.getElementById('avgPrice').value);
+      if(qty && avg){ const total = qty * avg; document.getElementById('totalInvested').value = total.toFixed(0); return total; }
+      return toNum(document.getElementById('totalInvested').value);
+    }
+
+    function normalizeHolding(item){
+      const name = item.name || item.stock || item.instrument || item.symbol || item.ticker || '';
+      const qty = toNum(item.qty || item.quantity || item.shares || item.share || item['qty']);
+      const avg = toNum(item.avg || item.avgprice || item['avgprice'] || item.avgcost || item['avgcost'] || item['avg_cost'] || item.avg_cost || item['avg.cost']);
+      const ltp = toNum(item.ltp || item.current || item.price);
+      const invested = toNum(item.invested || item.amount || item.value);
+      const totalInvested = invested || (qty && avg ? qty * avg : 0) || (qty && ltp ? qty * ltp : 0);
+      return { name: name||'Stock', qty, avgPrice: avg, currentLtp: ltp, totalInvested, stopLoss: toNum(item.sl || item.stoploss || ''), targetPrice: toNum(item.target || item.targetprice||'') };
+    }
+
+    function validateHoldings(rows){ return rows.map(normalizeHolding).filter(r=>r.name && r.totalInvested>0); }
+
+    let holdingsData = [];
+
+    function updateProceedButton(){ const btn=document.getElementById('proceedUpload'); btn.disabled = holdingsData.length===0; btn.textContent = holdingsData.length?`Proceed with ${holdingsData.length} holdings`:'Proceed with uploaded holdings'; }
+
+    function renderStockList(stocks){ const el=document.getElementById('stockList'); if(!el) return; if(!stocks||!stocks.length){ el.innerHTML='<div class="small">No holdings uploaded</div>'; return;} el.innerHTML = stocks.map((s,i)=>{ const position = s.totalInvested; return `<div class="stock-item" data-i="${i}"><div><div style="font-weight:700">${s.name}</div><div class="small">₹${position.toLocaleString(undefined,{maximumFractionDigits:0})} total position · ${s.qty? s.qty+' shares' : 'qty unknown'}</div><div class="small">Avg ₹${s.avgPrice.toFixed(2)}</div></div><div class="small">${s.currentLtp? 'LTP ₹'+s.currentLtp.toFixed(2) : ''}</div></div>`; }).join('');
+      el.querySelectorAll('.stock-item').forEach(it=>it.addEventListener('click', ()=>{
+        const idx = parseInt(it.dataset.i,10);
+        selectStockRow(idx);
+        loadStock(holdingsData[idx]);
+      }));
+      // auto-select first
+      loadStock(stocks[0]); selectStockRow(0);
+    }
+
+    function selectStockRow(idx){ document.querySelectorAll('#stockList .stock-item').forEach((el,i)=>{ el.classList.toggle('active', i===idx); }); }
+
+    function loadStock(stock){ if(!stock) return; document.getElementById('stockName').value = stock.name; if(stock.avgPrice) document.getElementById('avgPrice').value = stock.avgPrice; if(stock.qty) document.getElementById('qty').value = stock.qty; document.getElementById('totalInvested').value = stock.totalInvested||0; if(stock.currentLtp) document.getElementById('currentLtp').value = stock.currentLtp; if(stock.targetPrice) document.getElementById('targetPrice').value = stock.targetPrice; if(stock.stopLoss) document.getElementById('stopLoss').value = stock.stopLoss; updateTargetFromVals(); updateUI(); }
+
+    function params(){ const avgPrice = toNum(document.getElementById('avgPrice').value); const qty = toNum(document.getElementById('qty').value); const currentLtp = toNum(document.getElementById('currentLtp').value); const targetPct = toNum(document.getElementById('targetPct').value); const targetPrice = toNum(document.getElementById('targetPrice').value); const days = toNum(document.getElementById('days').value); let totalInvested = toNum(document.getElementById('totalInvested').value);
+      if(qty && avgPrice){ totalInvested = qty * avgPrice; document.getElementById('totalInvested').value = totalInvested.toFixed(0); }
+      const dailyRate = DEFAULTS.dailyRate; const leverage = DEFAULTS.leverage; const derivedRet = (targetPrice && avgPrice)? (targetPrice-avgPrice)/avgPrice : (targetPct/100) * (currentLtp? (currentLtp/avgPrice):1);
+      return { stockName: document.getElementById('stockName').value || 'Stock', qty, totalInvested, avgPrice, currentLtp, targetPct, targetPrice, stopLoss: toNum(document.getElementById('stopLoss').value), days, dailyRate, leverage, stockRet: derivedRet } }
+
+    function calculate(p){
+      const position = p.totalInvested;
+      const own = p.totalInvested / p.leverage;
+      const borrowed = position - own;
+      const grossPL = position * (p.stockRet||0);
+      const stopLossPL = p.stopLoss? (position * ((p.stopLoss - p.avgPrice)/p.avgPrice)) : null;
+      const interest = position * p.dailyRate * p.days;
+      const brok = 20; // simplification
+      const totalCharges = brok + interest;
+      const netPL = grossPL - totalCharges;
+      const roe = own? netPL / own : 0;
+      const bep = (totalCharges / position) || 0;
+      return { position, own, borrowed, grossPL, netPL, stopLossPL, interest, brok, totalCharges, roe, bep, targetPL: grossPL };
+    }
+
+    function updateUI(){ const p = params(); const r = calculate(p);
+      document.getElementById('mTotalPos').textContent = fmt.inr(Math.round(r.position));
+      document.getElementById('mNetPL').textContent = fmt.inr(Math.round(r.netPL)); document.getElementById('mNetPL').style.color = r.netPL>=0? 'var(--success)':'var(--danger)';
+      document.getElementById('mROE').textContent = (r.roe*100).toFixed(2)+'%';
+      document.getElementById('mBEP').textContent = (r.bep*100).toFixed(3)+'%';
+      document.getElementById('mPaid').textContent = fmt.inr(Math.round(r.own));
+      document.getElementById('mMtf').textContent = fmt.inr(Math.round(r.borrowed));
+      document.getElementById('mTarget').textContent = fmt.inr(Math.round(r.targetPL));
+      document.getElementById('mSL').textContent = r.stopLossPL!==null? fmt.inr(Math.round(r.stopLossPL)): '—';
+      const chargesList = document.getElementById('chargesList'); chargesList.innerHTML = `
+        <div class="charge-row"><div>Interest</div><div class="mono">${fmt.inr(Math.round(r.interest))}</div></div>
+        <div class="charge-row"><div>Brokerage (est)</div><div class="mono">${fmt.inr(Math.round(r.brok))}</div></div>
+        <div class="charge-row"><div><strong>Total</strong></div><div class="mono"><strong>${fmt.inr(Math.round(r.totalCharges))}</strong></div></div>
+      `;
+      const scenarios = [
+        {name:'Bear',ret:-0.1,days:60},{name:'Base',ret:0.1,days:30},{name:'Bull',ret:0.25,days:20},{name:'Super Bull',ret:0.4,days:15}
+      ].map(s=>({...s,...calculate({...p,stockRet:s.ret,days:s.days})}));
+      const scenarioList = document.getElementById('scenarioList'); scenarioList.innerHTML = scenarios.map(s=>`<div class="charge-row"><div><strong>${s.name}</strong><div class="small">Return ${ (s.ret*100).toFixed(1)}% · ${s.days}d</div></div><div>${fmt.inr(Math.round(s.netPL))}</div></div>`).join('');
+    }
+
+    function updateTargetPctLabel(){ const pct = toNum(document.getElementById('targetPct').value); document.getElementById('targetPctLabel').textContent = (pct>=0?'+':'')+pct+'%'; }
+    function syncTargetFromSlider(){ const pct = toNum(document.getElementById('targetPct').value); const cur=toNum(document.getElementById('currentLtp').value); if(cur) document.getElementById('targetPrice').value = (cur*(1+pct/100)).toFixed(2); updateTargetPctLabel(); updateUI(); }
+    function syncTargetFromPrice(){ const cur=toNum(document.getElementById('currentLtp').value); const tp=toNum(document.getElementById('targetPrice').value); if(cur){ const pct = ((tp-cur)/cur)*100; document.getElementById('targetPct').value = pct.toFixed(2); updateTargetPctLabel(); } updateUI(); }
+    function updateDaysLabel(){ const d=toNum(document.getElementById('days').value); document.getElementById('daysSliderLabel').textContent = d+' days'; }
+    function syncDaysFromSlider(){ const val = toNum(document.getElementById('daysSlider').value); document.getElementById('days').value = val; updateDaysLabel(); updateUI(); }
+    function syncDaysFromInput(){ const val = toNum(document.getElementById('days').value); document.getElementById('daysSlider').value = val; updateDaysLabel(); updateUI(); }
+    function updateTargetFromVals(){ const cur=toNum(document.getElementById('currentLtp').value); const pct=toNum(document.getElementById('targetPct').value); if(cur) document.getElementById('targetPrice').value = (cur*(1+pct/100)).toFixed(2); updateTargetPctLabel(); }
+
+    // Event wiring
+    document.getElementById('parseHoldingsText').addEventListener('click', ()=>{
+      const rows = parseCsv(document.getElementById('holdingsText').value||''); holdingsData = validateHoldings(rows); renderStockList(holdingsData); updateProceedButton();
+    });
+
+    document.getElementById('holdingsFile').addEventListener('change', e=>{
+      const file = e.target.files && e.target.files[0]; if(!file) return; const r = new FileReader(); r.onload = ()=>{ const rows = parseCsv(r.result||''); holdingsData = validateHoldings(rows); renderStockList(holdingsData); updateProceedButton(); }; r.readAsText(file);
+    });
+
+    document.getElementById('proceedUpload').addEventListener('click', ()=>{ if(holdingsData.length){ renderStockList(holdingsData); document.getElementById('entrySection')?.focus(); updateUI(); } });
+
+    // syncers
+    document.querySelectorAll('input').forEach(i=>{ if(i.id!=='holdingsFile') i.addEventListener('input', updateUI); });
+    document.getElementById('targetPct').addEventListener('input', syncTargetFromSlider);
+    document.getElementById('targetPrice').addEventListener('input', syncTargetFromPrice);
+    document.getElementById('daysSlider').addEventListener('input', syncDaysFromSlider);
+    document.getElementById('days').addEventListener('input', syncDaysFromInput);
+
+    // initialize
+    updateTargetFromVals(); updateDaysLabel(); updateUI();
+  </script>
+</body>
+</html>
